@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SEC081BCT046</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: lightgray;
+        }
+
+        .container {
+            width: 500px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 95%;
+            padding: 8px;
+            margin: 8px 0;
+        }
+
+        button {
+            padding: 10px;
+            background-color: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: center;
+        }
+
+        #clearBtn {
+            background-color: red;
+            display: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Registration Form</h2>
+
+        <form id="regForm">
+
+            Full Name:
+            <input type="text" id="name">
+            <p id="nameError" class="error"></p>
+
+            Email:
+            <input type="text" id="email">
+            <p id="emailError" class="error"></p>
+
+            Password:
+            <input type="password" id="password">
+            <p id="passwordError" class="error"></p>
+
+            Confirm Password:
+            <input type="password" id="confirmPassword">
+            <p id="confirmError" class="error"></p>
+
+            Age:
+            <input type="number" id="age">
+            <p id="ageError" class="error"></p>
+
+            <input type="checkbox" id="terms" style="width:auto;">
+            I agree to terms & conditions
+
+            <p id="termsError" class="error"></p>
+
+            <button type="submit">Register</button>
+
+        </form>
+
+        <p id="message"></p>
+
+        <h2>Registered Users</h2>
+
+        <div id="userList"></div>
+
+        <button id="clearBtn" onclick="clearUsers()">
+            Clear All Users
+        </button>
+
+    </div>
+
+
+    <script>
+
+        // Display registered users
+
+        function displayUsers() {
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+            let output = "";
+
+            if (users.length > 0) {
+
+                output = "<table>";
+
+                output += "<tr>";
+                output += "<th>S.N.</th>";
+                output += "<th>Name</th>";
+                output += "<th>Email</th>";
+                output += "<th>Age</th>";
+                output += "</tr>";
+
+                users.forEach(function(user, index) {
+
+                    output += "<tr>";
+                    output += "<td>" + (index + 1) + "</td>";
+                    output += "<td>" + user.name + "</td>";
+                    output += "<td>" + user.email + "</td>";
+                    output += "<td>" + user.age + "</td>";
+                    output += "</tr>";
+
+                });
+
+                output += "</table>";
+
+            } else {
+
+                output = "No registered users.";
+
+            }
+
+            document.getElementById("userList").innerHTML = output;
+
+        }
+
+
+        // Registration form validation
+
+        document.getElementById("regForm").addEventListener("submit", function(e) {
+
+            e.preventDefault();
+
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let password = document.getElementById("password").value;
+            let confirmPassword = document.getElementById("confirmPassword").value;
+            let age = document.getElementById("age").value;
+            let terms = document.getElementById("terms").checked;
+
+            let valid = true;
+
+            // Clear previous errors
+
+            document.querySelectorAll(".error").forEach(function(error) {
+                error.innerHTML = "";
+            });
+
+            document.getElementById("message").innerHTML = "";
+
+            document.getElementById("clearBtn").style.display = "none";
+
+
+            // Name validation
+
+            if (name === "") {
+                document.getElementById("nameError").innerHTML = "Name is required";
+                valid = false;
+            }
+            else if (name.length < 3) {
+                document.getElementById("nameError").innerHTML = "Name must be at least 3 characters";
+                valid = false;
+            }
+
+
+            
+
+            if (email === "") {
+                document.getElementById("emailError").innerHTML = "Email is required";
+                valid = false;
+            }
+            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                document.getElementById("emailError").innerHTML = "Enter a valid email";
+                valid = false;
+            }
+
+
+            
+            if (password === "") {
+                document.getElementById("passwordError").innerHTML = "Password is required";
+                valid = false;
+            }
+            else if (password.length < 6) {
+                document.getElementById("passwordError").innerHTML = "Password must be at least 6 characters";
+                valid = false;
+            }
+
+
+
+            if (confirmPassword === "") {
+                document.getElementById("confirmError").innerHTML = "Confirm password is required";
+                valid = false;
+            }
+            else if (password !== confirmPassword) {
+                document.getElementById("confirmError").innerHTML = "Passwords do not match";
+                valid = false;
+            }
+
+
+            
+
+            if (age === "") {
+                document.getElementById("ageError").innerHTML = "Age is required";
+                valid = false;
+            }
+            else if (Number(age) < 18) {
+                document.getElementById("ageError").innerHTML = "Age must be 18 or above";
+                valid = false;
+            }
+
+
+
+            if (!terms) {
+                document.getElementById("termsError").innerHTML = "Please accept terms and conditions";
+                valid = false;
+            }
+
+
+
+            if (!valid) {
+                return;
+            }
+
+
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+
+
+            let existingUser = users.find(function(user) {
+                return user.email.toLowerCase() === email.toLowerCase();
+            });
+
+            if (existingUser) {
+
+                document.getElementById("message").innerHTML = "User already registered!";
+
+                document.getElementById("message").className = "error";
+
+                document.getElementById("clearBtn").style.display = "inline-block";
+
+                return;
+            }
+
+
+
+            let newUser = {
+                name: name,
+                email: email,
+                age: age
+            };
+
+
+
+            users.push(newUser);
+
+
+
+            localStorage.setItem("users", JSON.stringify(users));
+
+
+            document.getElementById("message").innerHTML = "Registration successful!";
+
+            document.getElementById("message").className = "success";
+
+
+
+            document.getElementById("regForm").reset();
+
+
+
+            displayUsers();
+
+        });
+
+
+        function clearUsers() {
+
+            localStorage.removeItem("users");
+
+            document.getElementById("message").innerHTML = "";
+
+            document.getElementById("clearBtn").style.display = "none";
+
+            displayUsers();
+
+        }
+
+
+
+        displayUsers();
+
+    </script>
+
+</body>
+</html>

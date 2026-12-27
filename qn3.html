@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title> SEC081BCT046</title>
+    </head>
+    <body>
+        <h1> Text and Style Changer</h1>
+        <p id ="demo"> Welcome to javascript Lab</p>
+        <label> New Text :</label>
+        <input type ="text" id ="newtext">
+        <br> <br>
+        <button onclick ="ChangeText()">Change Text</button>
+        <button onclick ="Changecolor()">Changecolor</button>
+        <script>
+            function ChangeText(){
+                let text = document.getElementById("newtext").value;
+                document.getElementById("demo").innerHTML = text;
+            }
+            function Changecolor(){
+                let p= document.getElementById("demo");
+                if(p.style.color === "red"){
+                    p.style.color ="black";
+                }
+                else{
+                    p.style.color = "red";
+                }
+                
+            }
+
+        </script>
+    </body>
+</html>
